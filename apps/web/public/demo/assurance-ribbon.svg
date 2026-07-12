@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Assurance Ribbon preview artwork">
+  <rect width="1200" height="900" fill="#f8f7f3"/>
+  <rect x="96" y="280" width="1008" height="316" rx="8" fill="#fff" stroke="#dedbd2" stroke-width="3"/>
+  <g font-family="Arial" fill="#161616">
+    <circle cx="218" cy="438" r="42" fill="#1f7a5a"/><text x="190" y="519" font-size="28" font-weight="700">Fast shipping</text>
+    <circle cx="462" cy="438" r="42" fill="#f1d96b"/><text x="420" y="519" font-size="28" font-weight="700">Easy returns</text>
+    <circle cx="706" cy="438" r="42" fill="#1f7a5a"/><text x="654" y="519" font-size="28" font-weight="700">Secure checkout</text>
+    <circle cx="950" cy="438" r="42" fill="#f1d96b"/><text x="906" y="519" font-size="28" font-weight="700">Real support</text>
+  </g>
+</svg>

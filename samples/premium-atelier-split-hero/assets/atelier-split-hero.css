@@ -1,0 +1,21 @@
+.sl-atelier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .9fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.sl-atelier__copy {
+  padding: 2rem;
+}
+
+.sl-atelier__media {
+  aspect-ratio: 4 / 5;
+  background: #1f7a5a;
+}
+
+@media (max-width: 720px) {
+  .sl-atelier {
+    grid-template-columns: 1fr;
+  }
+}

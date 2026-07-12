@@ -1,0 +1,31 @@
+<section class="sl-assurance" aria-label="{{ section.settings.heading | escape }}">
+  <h2>{{ section.settings.heading }}</h2>
+  <div class="sl-assurance__grid">
+    {% for block in section.blocks %}
+      <article class="sl-assurance__item">
+        <strong>{{ block.settings.title }}</strong>
+        <p>{{ block.settings.text }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Assurance Ribbon",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why shoppers trust us" }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Fast shipping" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Clear delivery estimates before checkout." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Assurance Ribbon" }]
+}
+{% endschema %}

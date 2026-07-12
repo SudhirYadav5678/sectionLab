@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Atelier Split Hero preview artwork">
+  <rect width="1200" height="900" fill="#f8f7f3"/>
+  <rect x="74" y="70" width="1052" height="760" fill="#fff" stroke="#dedbd2" stroke-width="3"/>
+  <rect x="670" y="120" width="380" height="660" fill="#1f7a5a"/>
+  <rect x="704" y="154" width="312" height="592" fill="none" stroke="#f1d96b" stroke-width="3"/>
+  <text x="130" y="210" font-family="Arial" font-size="22" font-weight="700" fill="#1f7a5a">LIVE PREVIEW</text>
+  <text x="130" y="342" font-family="Georgia" font-size="92" font-weight="700" fill="#161616">Launch</text>
+  <text x="130" y="438" font-family="Georgia" font-size="92" font-weight="700" fill="#161616">without</text>
+  <text x="130" y="534" font-family="Georgia" font-size="92" font-weight="700" fill="#161616">waiting.</text>
+  <rect x="130" y="610" width="164" height="56" fill="#161616"/>
+  <rect x="314" y="610" width="164" height="56" fill="#fff" stroke="#161616" stroke-width="2"/>
+  <text x="165" y="646" font-family="Arial" font-size="18" font-weight="700" fill="#fff">Shop now</text>
+  <text x="349" y="646" font-family="Arial" font-size="18" font-weight="700" fill="#161616">Explore</text>
+  <text x="800" y="480" font-family="Georgia" font-size="140" font-weight="700" fill="#fff">SL</text>
+</svg>

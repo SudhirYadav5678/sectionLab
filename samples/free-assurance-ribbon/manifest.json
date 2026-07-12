@@ -1,0 +1,12 @@
+{
+  "packageName": "Assurance Ribbon",
+  "slug": "assurance-ribbon",
+  "version": "1.0.0",
+  "entry": "sections/assurance-ribbon.liquid",
+  "assets": [],
+  "snippets": [],
+  "supportedTemplates": ["product", "cart", "index"],
+  "compatibilityNotes": "Online Store 2.0 themes.",
+  "preview": { "variation": "default" },
+  "licenseType": "free-single-store"
+}

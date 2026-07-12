@@ -1,0 +1,12 @@
+{
+  "packageName": "Atelier Split Hero",
+  "slug": "atelier-split-hero",
+  "version": "1.0.0",
+  "entry": "sections/atelier-split-hero.liquid",
+  "assets": ["assets/atelier-split-hero.css"],
+  "snippets": [],
+  "supportedTemplates": ["index", "page", "collection"],
+  "compatibilityNotes": "Online Store 2.0 themes with JSON templates.",
+  "preview": { "variation": "launch" },
+  "licenseType": "commercial-single-store"
+}

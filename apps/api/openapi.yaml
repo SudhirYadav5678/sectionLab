@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: SectionLab API
+  version: 0.1.0
+  description: Express REST API for SectionLab marketplace. The API is authoritative for authorization, checkout, uploads, preview requests, and downloads.
+servers:
+  - url: http://localhost:4000
+paths:
+  /api/sections:
+    get:
+      summary: List published sections
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [newest, featured, name, price-asc, price-desc] }
+      responses:
+        "200": { description: Published section cards }
+  /api/sections/{slug}:
+    get:
+      summary: Get public section detail
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Public section detail without private source fields }
+        "404": { description: Section not found }
+  /api/auth/register:
+    post:
+      summary: Register customer account
+      description: Public registration always creates CUSTOMER users and ignores role fields.
+      responses:
+        "201": { description: Customer session created }
+  /api/auth/login:
+    post:
+      summary: Login
+      responses:
+        "200": { description: Session rotated and created }
+  /api/checkout/session:
+    post:
+      summary: Create Stripe Checkout Session
+      description: Backend recalculates totals from PostgreSQL before creating the payment session.
+      responses:
+        "201": { description: Checkout URL created }
+        "401": { description: Sign in required }
+  /api/webhooks/stripe:
+    post:
+      summary: Stripe webhook
+      description: Uses raw request body and Stripe signature verification. Idempotent event processing.
+      responses:
+        "200": { description: Event processed }
+        "400": { description: Signature rejected }
+  /api/account/entitlements/{id}/download:
+    post:
+      summary: Create short-lived signed download URL
+      responses:
+        "200": { description: Signed URL returned }
+        "403": { description: Entitlement missing or revoked }
+  /api/admin/sections:
+    get:
+      summary: List sections for admins
+      responses:
+        "200": { description: Admin section list }
+        "403": { description: Admin role required }
+    post:
+      summary: Create draft section
+      responses:
+        "201": { description: Draft created }
+        "403": { description: Admin role required }
+  /api/admin/sections/{id}/source:
+    post:
+      summary: Upload source ZIP
+      description: Validates ZIP structure, schema JSON, manifest references, unsupported files, compression ratio, and malware scanner result before private storage.
+      responses:
+        "201": { description: Immutable version created }
+        "400": { description: Package rejected }
+  /api/admin/versions/{id}/build-preview:
+    post:
+      summary: Queue isolated preview build
+      responses:
+        "202": { description: Build queued }
+  /api/admin/versions/{id}/approve-preview:
+    post:
+      summary: Approve preview before publish
+      responses:
+        "200": { description: Preview approved }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-sectionlab
+security:
+  - sessionCookie: []

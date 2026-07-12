@@ -1,0 +1,319 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum SectionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ValidationStatus {
+  PENDING
+  FAILED
+  PASSED
+}
+
+enum PreviewBuildStatus {
+  QUEUED
+  RUNNING
+  FAILED
+  SUCCEEDED
+  APPROVED
+}
+
+enum MediaType {
+  THUMBNAIL
+  GALLERY
+  PREVIEW
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  DISPUTED
+}
+
+enum PaymentProvider {
+  STRIPE
+}
+
+model User {
+  id                    String        @id @default(uuid())
+  email                 String        @unique
+  name                  String?
+  passwordHash          String
+  role                  Role          @default(CUSTOMER)
+  emailVerifiedAt       DateTime?
+  mfaEnabled            Boolean       @default(false)
+  mfaSecretEncrypted    String?
+  failedLoginAttempts   Int           @default(0)
+  lockedUntil           DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  orders                Order[]
+  entitlements          Entitlement[]
+  downloadLogs          DownloadLog[]
+  auditLogs             AuditLog[]    @relation("AdminAuditLogs")
+  previewApprovals      PreviewBuild[] @relation("PreviewApprovals")
+  sessions              Session[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  metadata  Json    @default("{}")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  sections    Section[]
+}
+
+model Section {
+  id                    String         @id @default(uuid())
+  name                  String
+  slug                  String         @unique
+  shortDescription      String
+  description           String
+  categoryId            String
+  status                SectionStatus  @default(DRAFT)
+  priceMinor            Int
+  compareAtPriceMinor   Int?
+  currency              String         @default("USD")
+  isFree                Boolean        @default(false)
+  isFeatured            Boolean        @default(false)
+  compatibility         Json           @default("[]")
+  features              Json           @default("[]")
+  supportedTemplates    Json           @default("[]")
+  testedVersions        Json           @default("[]")
+  responsiveNotes       String         @default("")
+  installationSummary   String         @default("")
+  licenseType           String
+  supportDetails        String
+  publishedAt           DateTime?
+  archivedAt            DateTime?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  category              Category       @relation(fields: [categoryId], references: [id])
+  versions              SectionVersion[]
+  media                 Media[]
+  sectionTags           SectionTag[]
+  cartItems             CartItem[]
+  orderItems            OrderItem[]
+  entitlements          Entitlement[]
+
+  @@index([slug])
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+model SectionVersion {
+  id                    String             @id @default(uuid())
+  sectionId             String
+  version               String
+  changelog             String             @default("")
+  privateSourceObjectKey String?
+  sourceChecksum        String?
+  manifest              Json               @default("{}")
+  validationStatus      ValidationStatus    @default(PENDING)
+  previewBuildStatus    PreviewBuildStatus  @default(QUEUED)
+  previewObjectKey      String?
+  thumbnailObjectKey    String?
+  includedFiles         Json               @default("[]")
+  createdAt             DateTime           @default(now())
+  publishedAt           DateTime?
+  section               Section            @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  media                 Media[]
+  previewBuilds         PreviewBuild[]
+  orderItems            OrderItem[]
+  downloadLogs          DownloadLog[]
+
+  @@unique([sectionId, version])
+  @@index([sectionId, publishedAt])
+}
+
+model Media {
+  id               String          @id @default(uuid())
+  sectionId        String?
+  sectionVersionId String?
+  type             MediaType
+  objectKey        String
+  publicUrl        String?
+  altText          String
+  sortOrder        Int             @default(0)
+  width            Int?
+  height           Int?
+  createdAt        DateTime        @default(now())
+  section          Section?        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  sectionVersion   SectionVersion? @relation(fields: [sectionVersionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId, sortOrder])
+  @@index([sectionVersionId])
+}
+
+model Tag {
+  id          String       @id @default(uuid())
+  name        String
+  slug        String       @unique
+  sectionTags SectionTag[]
+}
+
+model SectionTag {
+  sectionId String
+  tagId     String
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([sectionId, tagId])
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String?
+  sessionId String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     CartItem[]
+
+  @@index([userId])
+  @@index([sessionId])
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  sectionId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  section   Section  @relation(fields: [sectionId], references: [id])
+
+  @@unique([cartId, sectionId])
+}
+
+model Order {
+  id                       String          @id @default(uuid())
+  userId                   String
+  status                   OrderStatus     @default(PENDING)
+  subtotalMinor            Int
+  discountMinor            Int             @default(0)
+  taxMinor                 Int             @default(0)
+  totalMinor               Int
+  currency                 String
+  paymentProvider          PaymentProvider @default(STRIPE)
+  paymentProviderSessionId String?         @unique
+  paymentProviderPaymentId String?
+  createdAt                DateTime        @default(now())
+  paidAt                   DateTime?
+  refundedAt               DateTime?
+  user                     User            @relation(fields: [userId], references: [id])
+  items                    OrderItem[]
+
+  @@index([userId, status])
+}
+
+model OrderItem {
+  id                 String          @id @default(uuid())
+  orderId            String
+  sectionId          String
+  sectionVersionId   String
+  productNameSnapshot String
+  priceMinorSnapshot Int
+  licenseSnapshot    String
+  order              Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  section            Section         @relation(fields: [sectionId], references: [id])
+  sectionVersion     SectionVersion  @relation(fields: [sectionVersionId], references: [id])
+  entitlement        Entitlement?
+}
+
+model Entitlement {
+  id                   String       @id @default(uuid())
+  userId               String
+  orderItemId          String       @unique
+  sectionId            String
+  active               Boolean      @default(true)
+  grantsFutureVersions Boolean      @default(false)
+  createdAt            DateTime     @default(now())
+  revokedAt            DateTime?
+  revocationReason     String?
+  user                 User         @relation(fields: [userId], references: [id])
+  orderItem            OrderItem    @relation(fields: [orderItemId], references: [id])
+  section              Section      @relation(fields: [sectionId], references: [id])
+  downloadLogs         DownloadLog[]
+
+  @@index([userId, sectionId])
+}
+
+model DownloadLog {
+  id               String         @id @default(uuid())
+  entitlementId    String
+  userId           String
+  sectionVersionId String
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime       @default(now())
+  entitlement      Entitlement    @relation(fields: [entitlementId], references: [id])
+  user             User           @relation(fields: [userId], references: [id])
+  sectionVersion   SectionVersion @relation(fields: [sectionVersionId], references: [id])
+}
+
+model StripeEvent {
+  id            String   @id @default(uuid())
+  stripeEventId String   @unique
+  eventType     String
+  processedAt   DateTime @default(now())
+  status        String
+
+  @@index([stripeEventId])
+}
+
+model PreviewBuild {
+  id               String             @id @default(uuid())
+  sectionVersionId String
+  status           PreviewBuildStatus @default(QUEUED)
+  safeBuildLog     String             @default("")
+  startedAt        DateTime?
+  completedAt      DateTime?
+  approvedByAdminId String?
+  approvedAt       DateTime?
+  sectionVersion   SectionVersion     @relation(fields: [sectionVersionId], references: [id], onDelete: Cascade)
+  approvedByAdmin  User?              @relation("PreviewApprovals", fields: [approvedByAdminId], references: [id])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  adminUserId String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json     @default("{}")
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  adminUser   User?    @relation("AdminAuditLogs", fields: [adminUserId], references: [id])
+
+  @@index([createdAt])
+  @@index([adminUserId, createdAt])
+}
